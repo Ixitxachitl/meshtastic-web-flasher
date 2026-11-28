@@ -21,13 +21,30 @@ import { useSerialMonitorStore } from './serialMonitorStore'
 import { useToastStore } from './toastStore'
 
 // Fork: the only boards this flasher offers, all built by our nightly (base UI only, no MUI).
-const NIGHTLY_TARGETS = ['t-deck', 'thinknode_m9', 't-watch-ultra', 'seeed-sensecap-indicator', 'heltec-mesh-node-t1', 'seeed_wio_tracker_L2']
+const NIGHTLY_TARGETS = ['t-deck', 'thinknode_m9', 't-watch-ultra', 'seeed-sensecap-indicator', 'heltec-mesh-node-t1', 'seeed_wio_tracker_L2', 'seeed_meshpager_x2']
 // Hardware-list names that differ from the firmware env our nightly builds, and so names its files after.
 // The live API lists the L2 by its MUI env; the bundled snapshot has an older name.
 const NIGHTLY_ENV_FOR: Record<string, string> = {
   'seeed_wio_tracker_L2-tft': 'seeed_wio_tracker_L2',
   'seeed-wio-tracker-l2': 'seeed_wio_tracker_L2',
+  'seeed_meshpager_x2-tft': 'seeed_meshpager_x2',
 }
+// Nightly boards the hardware list may not carry yet (the X2 is a pr-level board upstream), added when it lacks them.
+const NIGHTLY_FALLBACK_HARDWARE: DeviceHardware[] = [
+  {
+    hwModel: 146,
+    hwModelSlug: 'MESHPAGER_X2',
+    platformioTarget: 'seeed_meshpager_x2',
+    architecture: 'esp32-s3',
+    activelySupported: true,
+    supportLevel: 1,
+    displayName: 'Seeed MeshPager X2',
+    tags: ['Seeed'],
+    images: ['meshpager_x2.svg'],
+    partitionScheme: '16MB',
+    requiresDfu: true,
+  },
+]
 
 // Ensure Web Serial API types are available and extend them safely
 declare global {
@@ -214,11 +231,16 @@ export const useDeviceStore = defineStore('device', {
       // meshtasticd targets are never flashable from here, whatever their
       // support status, so they are dropped from both lists up front.
       // Fork: a nightly-only build keeps just our boards, as supported and without MUI.
-      const flashable = NIGHTLY_ONLY
+      const nightly = NIGHTLY_ONLY
         ? targets
             .map((t: DeviceHardware) => ({ ...t, platformioTarget: NIGHTLY_ENV_FOR[t.platformioTarget] ?? t.platformioTarget }))
             .filter((t: DeviceHardware) => NIGHTLY_TARGETS.includes(t.platformioTarget))
-            .map((t: DeviceHardware) => ({ ...t, activelySupported: true, hasMui: false }))
+        : []
+      const flashable = NIGHTLY_ONLY
+        ? [
+            ...nightly,
+            ...NIGHTLY_FALLBACK_HARDWARE.filter(f => !nightly.some((t: DeviceHardware) => t.platformioTarget === f.platformioTarget)),
+          ].map((t: DeviceHardware) => ({ ...t, activelySupported: true, hasMui: false }))
         : targets.filter(
             (t: DeviceHardware) => !t.architecture.toLowerCase().startsWith('portduino'),
           )

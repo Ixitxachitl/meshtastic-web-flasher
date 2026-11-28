@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 700" width="290" height="700">
+  <!-- Seeed MeshPager X2 -->
+
+  <!-- Antenna: capped whip, tapered cone, base, collar -->
+  <path fill="#1b1c1e" d="M58 22 Q58 8 72 8 Q86 8 86 22 L86 55 L58 55 Z"/>
+  <rect x="63" y="54" width="18" height="176" fill="#1e1f21"/>
+  <rect x="66" y="54" width="4" height="176" fill="#2c2d30"/>
+  <path fill="#1e1f21" d="M59 228 L85 228 L93 258 L51 258 Z"/>
+  <rect x="51" y="257" width="42" height="39" fill="#232427"/>
+  <rect x="55" y="257" width="6" height="39" fill="#2e2f32"/>
+  <path fill="#a9abae" d="M50 295 L95 295 Q101 295 101 301 L101 320 L44 320 L44 301 Q44 295 50 295 Z"/>
+
+  <!-- Rear grip: left edge leans out toward the top, right edge runs down into the body -->
+  <path fill="#9c9ea1" d="M151 238 Q153 227 164 227 L248 227 Q259 227 261 238 L275 373 L137 373 Z"/>
+  <path fill="none" stroke="#c3c5c8" stroke-width="1.6" d="M250 228 Q259 228 260.5 238 L274 370"/>
+
+  <!-- Bumper: steps out over the lower third -->
+  <path fill="#aaacaf" d="M56 317 L228 317 Q272 317 272 361 L272 512 L279 526 L279 652 L252 690 L32 690 L5 652 L5 526 L12 512 L12 361 Q12 317 56 317 Z"/>
+  <!-- Bumper slots -->
+  <g fill="#929497">
+    <rect x="9" y="574" width="7" height="13" rx="1.5"/>
+    <rect x="9" y="612" width="7" height="13" rx="1.5"/>
+    <rect x="268" y="574" width="7" height="13" rx="1.5"/>
+    <rect x="268" y="612" width="7" height="13" rx="1.5"/>
+  </g>
+  <!-- Side key -->
+  <rect x="273" y="372" width="6" height="30" rx="2" fill="#a9abae"/>
+
+  <!-- Front face: chamfered corners -->
+  <path fill="#dcdee0" d="M50 323 L234 323 Q262 323 262 351 L262 648 L238 680 L46 680 L22 648 L22 351 Q22 323 50 323 Z"/>
+  <!-- Brow and the angled recess around the earpiece -->
+  <path fill="#e8eaec" d="M25 361 L39 347 L99 347 L110 335 L174 335 L185 347 L245 347 L259 361 L259 552 L25 552 Z"/>
+    <rect x="114" y="345" width="57" height="15" rx="7.5" fill="#a3a5a8"/>
+  <rect x="116" y="347" width="53" height="11" rx="5.5" fill="#cfd1d3"/>
+  <g fill="#2a2b2d">
+    <rect x="125" y="349" width="3.5" height="7" rx="1.75"/>
+    <rect x="132" y="349" width="3.5" height="7" rx="1.75"/>
+    <rect x="139" y="349" width="3.5" height="7" rx="1.75"/>
+    <rect x="146" y="349" width="3.5" height="7" rx="1.75"/>
+    <rect x="153" y="349" width="3.5" height="7" rx="1.75"/>
+    <rect x="160" y="349" width="3.5" height="7" rx="1.75"/>
+  </g>
+
+  <!-- Screen bezel and screen -->
+  <rect x="36" y="378" width="214" height="170" rx="9" fill="#d8dadd"/>
+  <rect x="42" y="384" width="202" height="158" rx="6" fill="#c8cacd"/>
+  <rect x="49" y="391" width="188" height="145" rx="3" fill="#0d0e0f"/>
+
+  <!-- Lower panel: shoulders angle in under the bezel -->
+  <path fill="#e4e6e8" d="M36 556 L250 556 L256 564 L256 644 L232 672 L52 672 L28 644 L28 564 Z"/>
+
+  <!-- Menu key -->
+  <rect x="50" y="573" width="50" height="26" rx="13" fill="#a3a5a8"/>
+  <rect x="52" y="574" width="46" height="22" rx="11" fill="#f2672a"/>
+  <rect x="65" y="583.5" width="20" height="3.5" rx="1.75" fill="#ffffff"/>
+
+  <!-- Return key -->
+  <rect x="184" y="573" width="50" height="26" rx="13" fill="#a3a5a8"/>
+  <rect x="186" y="574" width="46" height="22" rx="11" fill="#f2672a"/>
+  <path fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M201 585 L217 585 M201 585 L205 581"/>
+
+  <!-- D-pad -->
+  <circle cx="144" cy="614" r="44" fill="#c5c7ca"/>
+  <circle cx="144" cy="614" r="40" fill="#8e9093"/>
+  <circle cx="144" cy="614" r="36" fill="#56585b"/>
+  <path fill="#64666a" d="M144 580 Q170 582 177 606 Q170 646 144 648 Q114 646 110 614 Q114 582 144 580 Z"/>
+  <g fill="none" stroke="#45474a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M140 589 L144 585 L148 589"/>
+    <path d="M140 639 L144 643 L148 639"/>
+    <path d="M119 610 L115 614 L119 618"/>
+    <path d="M169 610 L173 614 L169 618"/>
+  </g>
+
+  <!-- Microphone and speaker holes -->
+  <g fill="#4a4b4e">
+    <circle cx="60" cy="636" r="2.2"/>
+    <circle cx="67" cy="636" r="2.2"/>
+    <circle cx="74" cy="636" r="2.2"/>
+    <circle cx="81" cy="636" r="2.2"/>
+    <circle cx="198" cy="636" r="2.2"/>
+    <circle cx="205" cy="636" r="2.2"/>
+    <circle cx="212" cy="636" r="2.2"/>
+    <circle cx="219" cy="636" r="2.2"/>
+  </g>
+</svg>
