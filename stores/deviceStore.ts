@@ -4,10 +4,16 @@ import {
   eventMode,
   vendorCobrandingTag,
 } from '~/types/resources'
+import { MAKER_TIER_FILTER, deviceTier } from '~/utils/deviceTier'
 import { applyEventDeviceOverrides } from '~/utils/eventDevices'
 import { isUnsupportedDevice } from '~/utils/unsupportedDevices'
 import { withBase } from '~/utils/basePath'
 import { NIGHTLY_ONLY } from '~/utils/firmwareUrl'
+import {
+  type FirmwareVariant,
+  resolveSelectedVariant,
+  variantBoard,
+} from '~/utils/firmwareVariants'
 import { addRumAction, boardAttributes, eventAttributes, setTelemetryContext } from '~/utils/telemetry'
 
 import { MeshDevice } from '@meshtastic/core'
@@ -59,8 +65,30 @@ declare global {
 
 const firmwareApi = mande(createUrl('api/resource/deviceHardware'))
 
+/**
+ * ============================ TEMPORARY - DO NOT MERGE ============================
+ * Boards promoted to activelySupported so the Maker band is visible on this
+ * branch's preview deployment. The registry publishes the Axiometa Genesis Mini
+ * with activelySupported: false, which correctly hides it behind the Konami
+ * gate until a build exists.
+ *
+ * It does not exist yet: the firmware variant landed on develop 2026-09-17,
+ * the current nightly (2.8.1.67e8aaf) was cut 2026-09-16, and every
+ * firmware-axiometa-genesis-mini-* URL 404s. Promoting the board here also
+ * un-pins it from the nightly, so the Firmware step will offer stable and
+ * alpha releases that do not contain the build either - the Flash button stays
+ * disabled whichever is picked.
+ *
+ * Revert this constant and its use below before merging. The real fix is a
+ * published binary, then activelySupported: true in meshtastic/api.
+ * ==================================================================================
+ */
+const PREVIEW_FORCE_SUPPORTED: string[] = ['AXIOMETA_GENESIS_MINI']
+
 export const shouldAutoSelectMui = (target: DeviceHardware) => {
-  return target.hasMui === true && target.platformioTarget !== 'heltec-v4'
+  return target.hasMui === true
+    && target.platformioTarget !== 'heltec-v4'
+    && target.platformioTarget !== 'heltec-v4-r8-oled'
 }
 
 export const useDeviceStore = defineStore('device', {
@@ -115,8 +143,40 @@ export const useDeviceStore = defineStore('device', {
     nightlyOnlyTarget(): boolean {
       return isUnsupportedDevice(this.selectedTarget)
     },
+    /**
+     * Which build of the selected board is going to be flashed. Derived from
+     * what the release actually published rather than read straight off the
+     * MUI/InkHUD toggles, so a flag left over from a previously selected board
+     * can never name a build that does not exist.
+     */
+    selectedVariant(): FirmwareVariant {
+      const target = this.selectedTarget
+      const firmwareStore = useFirmwareStore()
+      return resolveSelectedVariant({
+        availability: firmwareStore.targetVariants(target?.platformioTarget ?? ''),
+        hasMui: target?.hasMui === true,
+        hasInkHud: target?.hasInkHud === true,
+        shouldInstallMui: firmwareStore.shouldInstallMui,
+        shouldInstallInkHud: firmwareStore.shouldInstallInkHud,
+      })
+    },
+    /**
+     * The board name to look up and build firmware filenames from - the
+     * PlatformIO env with the variant suffix the selected build needs. Shared
+     * by the flash gate and the flashing code so the two never disagree.
+     */
+    selectedTargetBoard(): string {
+      const pioTarget = this.selectedTarget?.platformioTarget
+      if (!pioTarget) return ''
+      return variantBoard(pioTarget, this.selectedVariant)
+    },
     filteredDevices(): DeviceHardware[] {
       if (this.tag) {
+        // The maker pill selects a tier, not a vendor, so one pill covers every
+        // maker vendor instead of the row gaining one per vendor.
+        if (this.tag === MAKER_TIER_FILTER) {
+          return this.targets.filter(t => deviceTier(t) === 'maker')
+        }
         return this.targets.filter(t => t.tags?.includes(this.tag ?? '') || t.architecture === this.tag)
       }
       return this.targets
@@ -241,9 +301,11 @@ export const useDeviceStore = defineStore('device', {
             ...nightly,
             ...NIGHTLY_FALLBACK_HARDWARE.filter(f => !nightly.some((t: DeviceHardware) => t.platformioTarget === f.platformioTarget)),
           ].map((t: DeviceHardware) => ({ ...t, activelySupported: true, hasMui: false }))
-        : targets.filter(
-            (t: DeviceHardware) => !t.architecture.toLowerCase().startsWith('portduino'),
-          )
+        : targets
+            .filter((t: DeviceHardware) => !t.architecture.toLowerCase().startsWith('portduino'))
+            .map((t: DeviceHardware) => (PREVIEW_FORCE_SUPPORTED.includes(t.hwModelSlug)
+              ? { ...t, activelySupported: true }
+              : t))
       if (vendorCobrandingTag.length > 0) {
         this.apiTargets = flashable.filter(
           (t: DeviceHardware) => t.activelySupported && t.tags?.includes(vendorCobrandingTag),
