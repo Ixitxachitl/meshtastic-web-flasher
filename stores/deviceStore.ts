@@ -35,7 +35,8 @@ const NIGHTLY_ENV_FOR: Record<string, string> = {
   'seeed-wio-tracker-l2': 'seeed_wio_tracker_L2',
   'seeed_meshpager_x2-tft': 'seeed_meshpager_x2',
 }
-// Nightly boards the hardware list may not carry yet (the X2 is a pr-level board upstream), added when it lacks them.
+// Nightly boards the hardware list may not carry yet, added when it lacks them; their images also fill in for a
+// listed entry that has none.
 const NIGHTLY_FALLBACK_HARDWARE: DeviceHardware[] = [
   {
     hwModel: 146,
@@ -295,6 +296,10 @@ export const useDeviceStore = defineStore('device', {
         ? targets
             .map((t: DeviceHardware) => ({ ...t, platformioTarget: NIGHTLY_ENV_FOR[t.platformioTarget] ?? t.platformioTarget }))
             .filter((t: DeviceHardware) => NIGHTLY_TARGETS.includes(t.platformioTarget))
+            // A listed board without artwork takes ours
+            .map((t: DeviceHardware) => (t.images?.length
+              ? t
+              : { ...t, images: NIGHTLY_FALLBACK_HARDWARE.find(f => f.platformioTarget === t.platformioTarget)?.images }))
         : []
       const flashable = NIGHTLY_ONLY
         ? [
