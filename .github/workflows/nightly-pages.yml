@@ -129,9 +129,33 @@ jobs:
           name: companion-indicator-rp2040
           path: out/indicator-rp2040.uf2
 
+  # The firmware fork builds the CardputerZero package itself on every push; take its newest good one.
+  cardputer-zero:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          set -euo pipefail
+          read -r RUN SHA < <(gh api "repos/$FIRMWARE_REPO/actions/workflows/build_cardputer_zero.yml/runs?branch=$FIRMWARE_REF&status=success&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.id) \(.head_sha)"')
+          gh run download "$RUN" --repo "$FIRMWARE_REPO" --name meshtastic-app-cardputer-zero --dir deb
+          mkdir out
+          mv deb/meshtastic-app_*_arm64.deb out/meshtastic-app_arm64.deb
+          jq -n --arg ver "$(dpkg-deb --field out/meshtastic-app_arm64.deb Version)" --arg sha "$SHA" \
+            '{version: $ver, commit: $sha}' > out/cardputer-zero.json
+          cat out/cardputer-zero.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cardputer-zero
+          path: out
+
   deploy:
-    needs: [version, build, indicator-companion]
-    # A failed companion build only leaves its download out; the boards still publish.
+    needs: [version, build, indicator-companion, cardputer-zero]
+    # A failed companion build or CardputerZero fetch only leaves its download out; the boards still publish.
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -174,6 +198,12 @@ jobs:
         if: needs.indicator-companion.result == 'success'
         with:
           name: companion-indicator-rp2040
+          path: .output/public/firmware
+
+      - uses: actions/download-artifact@v4
+        if: needs.cardputer-zero.result == 'success'
+        with:
+          name: cardputer-zero
           path: .output/public/firmware
 
       - name: Write nightly index and release manifest

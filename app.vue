@@ -133,6 +133,8 @@
                 </p>
               </div>
             </div>
+
+            <CardputerZero />
           </div>
         </transition>
         <div class="flex flex-wrap justify-center gap-2 mt-8">

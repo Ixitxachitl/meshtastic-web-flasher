@@ -77,6 +77,13 @@
     "nightly_only_unsupported": "This board is not actively supported. Nightly builds are the only firmware offered for it, because develop is the only branch guaranteed to still build its variant.",
     "upload_disabled_unsupported": "Uploading your own firmware is unavailable for a board that is not actively supported — only the nightly build is offered."
   },
+  "cardputer_zero": {
+    "title": "CardputerZero",
+    "instructions": "The CardputerZero runs Meshtastic as a launcher app, so it is installed rather than flashed. Connect to it over SSH and run this command; run it again to update.",
+    "copy": "Copy command",
+    "version": "Nightly {version}",
+    "download": "Download .deb"
+  },
   "flash": {
     "title": "Flash",
     "instructions": "Flash your device. Choose whether you wish to update your device or wipe the flash and install from scratch.",
