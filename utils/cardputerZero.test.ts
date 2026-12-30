@@ -8,7 +8,7 @@ describe('cardputerZeroInstallCommand', () => {
   it('downloads the published package and installs that same file', () => {
     const command = cardputerZeroInstallCommand('https://example.com')
     const url = new URL(`${NIGHTLY_BASE}/meshtastic-app_arm64.deb`, 'https://example.com').href
-    expect(command).toBe(`curl -fL -o /tmp/meshtastic-app_arm64.deb ${url} && sudo apt install -y /tmp/meshtastic-app_arm64.deb`)
+    expect(command).toBe(`cd /tmp && curl -fLO ${url} && sudo apt install -y ./meshtastic-app_arm64.deb`)
   })
 })
 

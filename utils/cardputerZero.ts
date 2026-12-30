@@ -13,10 +13,12 @@ export function cardputerZeroDebUrl(origin: string): string {
   return new URL(`${NIGHTLY_BASE}/${CARDPUTER_ZERO_DEB}`, origin).href
 }
 
-/** What to run in an SSH session on the CardputerZero to install or update the app. */
+/**
+ * What to run in an SSH session on the CardputerZero to install or update the app.
+ * uBlock Origin blocks copying a command that starts with curl and saves to /tmp with -o, as a ClickFix attack.
+ */
 export function cardputerZeroInstallCommand(origin: string): string {
-  const file = `/tmp/${CARDPUTER_ZERO_DEB}`
-  return `curl -fL -o ${file} ${cardputerZeroDebUrl(origin)} && sudo apt install -y ${file}`
+  return `cd /tmp && curl -fLO ${cardputerZeroDebUrl(origin)} && sudo apt install -y ./${CARDPUTER_ZERO_DEB}`
 }
 
 /** The published build, or undefined when this site carries none. */
